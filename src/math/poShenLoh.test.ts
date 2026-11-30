@@ -37,4 +37,18 @@ describe('poShenLoh steps', () => {
     )
     expect(solve('x^2 - 6x + 5').roots?.rationalRoots()).toEqual([new Rational(5), new Rational(1)])
   })
+
+  it('x^2 - 2x - 4: average 1, u = √5', () => {
+    expect(lines('x^2 - 2x - 4')).toEqual([
+      'Make the leading coefficient 1: x^2 - 2x - 4 = 0',
+      'Find the average of the roots: x = -\\frac{B}{2} \\pm u = 1 \\pm u',
+      'Use the product of the roots: (1 + u)(1 - u) = 1^2 - u^2 = -4',
+      'Solve for u squared: u^2 = 1^2 - (-4) = 1 - (-4) = 5',
+      'Find u: u = \\sqrt{5}',
+      'Write the roots: x = 1 \\pm \\sqrt{5}',
+    ])
+    expect(solve('x^2 - 2x - 4').steps.at(-1)!.explanation).toBe(
+      'Put $u = \\sqrt{5}$ back into $x = 1 \\pm u$. As decimals, x ≈ 3.24 or x ≈ -1.24 (rounded to 2 decimal places).',
+    )
+  })
 })
