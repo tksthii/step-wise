@@ -1,10 +1,10 @@
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { TeX, TextWithMath } from './TeX'
 import { Polynomial } from './math/polynomial'
 import type { ExactRoot } from './math/exactRoot'
 import { twoPlaces } from './math/quadraticFormula'
 import type { Step } from './math/step'
-import type { SolveResult } from './solve'
+import type { MethodResult, SolveResult } from './solve'
 
 function Steps({ heading, steps }: { heading: string; steps: Step[] }) {
   return (
@@ -22,6 +22,34 @@ function Steps({ heading, steps }: { heading: string; steps: Step[] }) {
         ))}
       </ol>
     </section>
+  )
+}
+
+function MethodTabs({ methods, recommended }: { methods: MethodResult[]; recommended: string }) {
+  const [open, setOpen] = useState(recommended)
+  const method = methods.find((m) => m.id === open)!
+  return (
+    <>
+      <div className="tabs" role="tablist" aria-label="Solving methods">
+        {methods.map((m) => (
+          <button
+            key={m.id}
+            type="button"
+            role="tab"
+            id={`tab-${m.id}`}
+            aria-selected={m.id === open}
+            aria-controls="method-panel"
+            onClick={() => setOpen(m.id)}
+          >
+            {m.name}
+            {m.id === recommended && <span className="badge">Recommended</span>}
+          </button>
+        ))}
+      </div>
+      <div role="tabpanel" id="method-panel" aria-labelledby={`tab-${open}`}>
+        <Steps heading={method.name} steps={method.steps} />
+      </div>
+    </>
   )
 }
 
@@ -67,7 +95,7 @@ export function Result({ result }: { result: SolveResult }) {
       return (
         <>
           <Steps heading="Rearrange into standard form" steps={result.rearranging} />
-          <Steps heading="Quadratic Formula" steps={result.formula} />
+          <MethodTabs methods={result.methods} recommended={result.recommended} />
           <Roots roots={result.roots} />
         </>
       )

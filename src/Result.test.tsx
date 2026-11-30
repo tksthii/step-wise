@@ -6,10 +6,10 @@ import { solveEquation } from './solve'
 const render = (text: string) => renderToStaticMarkup(<Result result={solveEquation(text)} />)
 
 describe('Result steps', () => {
-  it('shows the rearranging steps before the quadratic formula steps', () => {
+  it('shows the rearranging steps, then the method tabs, then the open method, then the roots', () => {
     const html = render('x^2 = 3x + 4')
     const order = ['Rearrange into standard form', 'Move everything to the left side', 'Collect like terms',
-      'Quadratic Formula', 'Identify a, b and c', 'Find the discriminant', 'Write the roots']
+      'role="tablist"', 'role="tabpanel"', 'class="roots"']
     const positions = order.map((t) => html.indexOf(t))
     expect(positions.every((p) => p >= 0)).toBe(true)
     expect(positions).toEqual([...positions].sort((a, b) => a - b))
@@ -17,6 +17,37 @@ describe('Result steps', () => {
 
   it('shows each step explanation', () => {
     expect(render('x^2 = 3x + 4')).toContain('from both sides, so the right side becomes 0.')
+  })
+})
+
+describe('Result method tabs', () => {
+  const tabs = (html: string) =>
+    [...html.matchAll(/<button[^>]*role="tab"[^>]*aria-selected="(true|false)"[^>]*>(.*?)<\/button>/g)].map(
+      ([, selected, label]) => `${label.replace(/<[^>]+>/g, '|')}${selected === 'true' ? ' (open)' : ''}`,
+    )
+
+  it('lists all seven methods, opening and badging the recommended one', () => {
+    expect(tabs(render('x^2 - 5x + 6 = 0'))).toEqual([
+      'Factoring|Recommended| (open)',
+      'Square Root',
+      'Completing the Square',
+      'Quadratic Formula',
+      "Reduced discriminant (Δ&#x27;)",
+      'Vieta&#x27;s shortcut',
+      'Po-Shen Loh method',
+    ])
+  })
+
+  it.each([
+    ['(x+1)^2 = 9', 'Square Root|Recommended| (open)'],
+    ['x^2 - 2x - 4 = 0', 'Quadratic Formula|Recommended| (open)'],
+  ])('%s opens %s', (text, tab) => {
+    expect(tabs(render(text))).toContain(tab)
+  })
+
+  it('shows the open method steps in the panel', () => {
+    const html = render('x^2 - 2x - 4 = 0')
+    expect(html.slice(html.indexOf('role="tabpanel"'))).toContain('Identify a, b and c')
   })
 })
 
