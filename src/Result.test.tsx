@@ -1,6 +1,6 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
-import { Result } from './Result'
+import { MethodPanel, Result } from './Result'
 import { solveEquation } from './solve'
 
 const render = (text: string) => renderToStaticMarkup(<Result result={solveEquation(text)} />)
@@ -23,7 +23,7 @@ describe('Result steps', () => {
 describe('Result method tabs', () => {
   const tabs = (html: string) =>
     [...html.matchAll(/<button[^>]*role="tab"[^>]*aria-selected="(true|false)"[^>]*>(.*?)<\/button>/g)].map(
-      ([, selected, label]) => `${label.replace(/<[^>]+>/g, '|')}${selected === 'true' ? ' (open)' : ''}`,
+      ([, selected, label]) => `${label.replace(/<span class="sr-only">.*?<\/span>/, '').replace(/<[^>]+>/g, '|')}${selected === 'true' ? ' (open)' : ''}`,
     )
 
   it('lists all seven methods, opening and badging the recommended one', () => {
@@ -43,6 +43,21 @@ describe('Result method tabs', () => {
     ['x^2 - 2x - 4 = 0', 'Quadratic Formula|Recommended| (open)'],
   ])('%s opens %s', (text, tab) => {
     expect(tabs(render(text))).toContain(tab)
+  })
+
+  it('greys out methods that do not apply, with a hidden note for screen readers', () => {
+    const html = render('x^2 - 2x - 4 = 0')
+    expect(html.match(/class="unavailable"/g)).toHaveLength(3)
+    expect(html.match(/<span class="sr-only"> \(doesn&#x27;t apply\)<\/span>/g)).toHaveLength(3)
+  })
+
+  it('a method that does not apply explains why instead of showing steps', () => {
+    const result = solveEquation('x^2 - 2x - 4 = 0')
+    if (result.kind !== 'quadratic') throw new Error(result.kind)
+    const html = renderToStaticMarkup(<MethodPanel method={result.methods[5]} />)
+    expect(html).toContain('<p class="reason">No quick pattern: <span')
+    expect(html).toContain('class="katex"')
+    expect(html).not.toContain('<ol')
   })
 
   it('shows the open method steps in the panel', () => {

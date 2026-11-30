@@ -25,6 +25,19 @@ function Steps({ heading, steps }: { heading: string; steps: Step[] }) {
   )
 }
 
+/** The open tab: its steps, or why the method does not apply. */
+export function MethodPanel({ method }: { method: MethodResult }) {
+  if (method.applies.ok) return <Steps heading={method.name} steps={method.steps} />
+  return (
+    <section>
+      <h2>{method.name}</h2>
+      <p className="reason">
+        <TextWithMath text={method.applies.reason} />
+      </p>
+    </section>
+  )
+}
+
 function MethodTabs({ methods, recommended }: { methods: MethodResult[]; recommended: string }) {
   const [open, setOpen] = useState(recommended)
   const method = methods.find((m) => m.id === open)!
@@ -39,15 +52,17 @@ function MethodTabs({ methods, recommended }: { methods: MethodResult[]; recomme
             id={`tab-${m.id}`}
             aria-selected={m.id === open}
             aria-controls="method-panel"
+            className={m.applies.ok ? undefined : 'unavailable'}
             onClick={() => setOpen(m.id)}
           >
             {m.name}
+            {!m.applies.ok && <span className="sr-only"> (doesn't apply)</span>}
             {m.id === recommended && <span className="badge">Recommended</span>}
           </button>
         ))}
       </div>
       <div role="tabpanel" id="method-panel" aria-labelledby={`tab-${open}`}>
-        <Steps heading={method.name} steps={method.steps} />
+        <MethodPanel method={method} />
       </div>
     </>
   )

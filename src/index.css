@@ -122,6 +122,28 @@ input:focus-visible, button:focus-visible {
   box-shadow: inset 0 -3px 0 var(--accent);
 }
 
+.tabs button.unavailable {
+  color: var(--muted);
+  border-style: dashed;
+}
+
+.reason {
+  margin: 0;
+  padding: 0.9rem 1rem;
+  border: 1px dashed var(--border);
+  border-radius: 0.75rem;
+  color: var(--muted);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 .badge {
   margin-left: 0.4rem;
   padding: 0 0.45rem;
