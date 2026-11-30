@@ -70,6 +70,14 @@ export const poShenLoh: SolvingMethod = {
         math: `u^2 = ${squared(average)} - ${bracketed(C)} = ${latex(average.multiply(average))} - ${bracketed(C)} = ${latex(u2)}`,
       },
     ]
+    if (u2.num < 0) {
+      steps.push({
+        title: 'No real roots',
+        explanation: `$u^2 = ${latex(u2)}$ is negative, but no real number squared is negative, so there are no real roots.`,
+        math: `u^2 = ${latex(u2)} < 0`,
+      })
+      return { steps, roots: null }
+    }
     const u = sqrtLatex(u2)
     const root = `\\sqrt{${latex(u2)}}`
     steps.push({

@@ -68,4 +68,18 @@ describe('poShenLoh steps', () => {
       'Write the roots: x = 3 \\text{ or } x = -1',
     ])
   })
+
+  it('x^2 + 1: u^2 = -1, so no real roots', () => {
+    expect(lines('x^2 + 1').slice(1)).toEqual([
+      'Find the average of the roots: x = -\\frac{B}{2} \\pm u = 0 \\pm u',
+      'Use the product of the roots: (0 + u)(0 - u) = 0^2 - u^2 = 1',
+      'Solve for u squared: u^2 = 0^2 - 1 = 0 - 1 = -1',
+      'No real roots: u^2 = -1 < 0',
+    ])
+    const { steps, roots } = solve('x^2 + 1')
+    expect(steps.at(-1)!.explanation).toBe(
+      '$u^2 = -1$ is negative, but no real number squared is negative, so there are no real roots.',
+    )
+    expect(roots).toBeNull()
+  })
 })
