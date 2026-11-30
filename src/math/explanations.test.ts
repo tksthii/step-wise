@@ -4,6 +4,7 @@ import { factoring } from './factoring'
 import { quadraticFormula } from './quadraticFormula'
 import { reducedDiscriminant } from './reducedDiscriminant'
 import { squareRoot } from './squareRoot'
+import { poShenLoh } from './poShenLoh'
 import { vieta } from './vieta'
 import { toStandardForm } from './standardForm'
 
@@ -20,7 +21,7 @@ const inputs = [
 function explanations(text: string): string[] {
   const form = toStandardForm(text)
   if (form.kind !== 'quadratic') return form.steps.map((s) => s.explanation)
-  const methods = [quadraticFormula, factoring, squareRoot, completingSquare, reducedDiscriminant, vieta].filter(
+  const methods = [quadraticFormula, factoring, squareRoot, completingSquare, reducedDiscriminant, vieta, poShenLoh].filter(
     (m) => m.applies(form).ok,
   )
   return [...form.steps, ...methods.flatMap((m) => m.solve(form).steps)].map((s) => s.explanation)
