@@ -33,4 +33,32 @@ describe('solveEquation', () => {
     expect(result.kind).toBe('not-quadratic')
     if (result.kind === 'not-quadratic') expect(result.message).toBe('Not a quadratic')
   })
+
+  it('quadratic: every method in tab order, with steps or the reason it does not apply', () => {
+    const result = solveEquation('x^2 - 2x - 4 = 0')
+    if (result.kind !== 'quadratic') throw new Error(result.kind)
+    expect(result.methods.map((m) => [m.id, m.applies.ok])).toEqual([
+      ['factoring', false],
+      ['square-root', false],
+      ['completing-square', true],
+      ['quadratic-formula', true],
+      ['reduced-discriminant', true],
+      ['vieta', false],
+      ['po-shen-loh', true],
+    ])
+    const factoring = result.methods[0]
+    expect(factoring.steps).toEqual([])
+    expect(factoring.applies).toEqual({ ok: false, reason: "The discriminant (20) isn't a perfect square, so this doesn't factor nicely." })
+    expect(result.methods[3].steps[0].title).toBe('Identify a, b and c')
+  })
+
+  it.each([
+    ['(x+1)^2 = 9', 'square-root'],
+    ['x^2 - 5x + 6 = 0', 'factoring'],
+    ['x^2 - 2x - 4 = 0', 'quadratic-formula'],
+  ])('%s recommends %s', (text, id) => {
+    const result = solveEquation(text)
+    if (result.kind !== 'quadratic') throw new Error(result.kind)
+    expect(result.recommended).toBe(id)
+  })
 })
