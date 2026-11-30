@@ -1,5 +1,6 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
+import { nextTab } from './nextTab'
 import { MethodPanel, Result } from './Result'
 import { solveEquation } from './solve'
 
@@ -58,6 +59,14 @@ describe('Result method tabs', () => {
     expect(html).toContain('<p class="reason">No quick pattern: <span')
     expect(html).toContain('class="katex"')
     expect(html).not.toContain('<ol')
+  })
+
+  it('only the open tab is in the Tab order; arrow keys move between tabs', () => {
+    const html = render('x^2 - 2x - 4 = 0')
+    expect(html.match(/role="tab" tabindex="0"[^>]*aria-selected="true"/g)).toHaveLength(1)
+    expect(html.match(/role="tab" tabindex="-1"/g)).toHaveLength(6)
+    expect([nextTab(0, 'ArrowRight', 7), nextTab(6, 'ArrowRight', 7), nextTab(0, 'ArrowLeft', 7)]).toEqual([1, 0, 6])
+    expect([nextTab(3, 'Home', 7), nextTab(3, 'End', 7), nextTab(3, 'Enter', 7)]).toEqual([0, 6, null])
   })
 
   it('shows the open method steps in the panel', () => {

@@ -1,4 +1,5 @@
-import { useState, type ReactNode } from 'react'
+import { useState, type KeyboardEvent, type ReactNode } from 'react'
+import { nextTab } from './nextTab'
 import { TeX, TextWithMath } from './TeX'
 import { Polynomial } from './math/polynomial'
 import type { ExactRoot } from './math/exactRoot'
@@ -41,14 +42,22 @@ export function MethodPanel({ method }: { method: MethodResult }) {
 function MethodTabs({ methods, recommended }: { methods: MethodResult[]; recommended: string }) {
   const [open, setOpen] = useState(recommended)
   const method = methods.find((m) => m.id === open)!
+  const onKeyDown = (e: KeyboardEvent) => {
+    const next = nextTab(methods.indexOf(method), e.key, methods.length)
+    if (next === null) return
+    e.preventDefault()
+    setOpen(methods[next].id)
+    document.getElementById(`tab-${methods[next].id}`)?.focus()
+  }
   return (
     <>
-      <div className="tabs" role="tablist" aria-label="Solving methods">
+      <div className="tabs" role="tablist" aria-label="Solving methods" onKeyDown={onKeyDown}>
         {methods.map((m) => (
           <button
             key={m.id}
             type="button"
             role="tab"
+            tabIndex={m.id === open ? 0 : -1}
             id={`tab-${m.id}`}
             aria-selected={m.id === open}
             aria-controls="method-panel"
