@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
+import { evaluateLatex } from './evaluateLatex'
 import { poShenLoh } from './poShenLoh'
+import { quadraticFormula } from './quadraticFormula'
 import { Rational } from './rational'
 import { toStandardForm } from './standardForm'
 
@@ -81,5 +83,28 @@ describe('poShenLoh steps', () => {
       '$u^2 = -1$ is negative, but no real number squared is negative, so there are no real roots.',
     )
     expect(roots).toBeNull()
+  })
+})
+
+describe('poShenLoh agrees with the quadratic formula', () => {
+  const cases: string[] = []
+  for (const a of [1, 2, -1, 3, -5])
+    for (const b of [-7, -4, -1, 0, 1, 6])
+      for (const c of [-7, -3, 0, 1, 5, 9]) cases.push(`${a}x^2 + ${b}x + ${c}`.replace(/\+ -/g, '- '))
+  cases.push('x^2/2 - x/3 = 1', 'x^2 + 6x + 9')
+
+  it(`average ± u gives the roots for ${cases.length} equations`, () => {
+    for (const text of cases) {
+      const expected = quadraticFormula.solve(equation(text)).roots?.decimals().sort() ?? []
+      const { steps } = solve(text)
+      const findU = steps.find((s) => s.title === 'Find u')
+      expect(findU === undefined, text).toBe(expected.length === 0)
+      if (!findU) continue
+      const m = evaluateLatex(steps[1].math.split(' = ').at(-1)!.replace(' \\pm u', ''))
+      const u = evaluateLatex(findU.math.split(' = ').at(-1)!)
+      const shown = (u === 0 ? [m] : [m + u, m - u]).sort()
+      expect(shown.length, text).toBe(expected.length)
+      shown.forEach((v, i) => expect(v, text).toBeCloseTo(expected[i], 9))
+    }
   })
 })
