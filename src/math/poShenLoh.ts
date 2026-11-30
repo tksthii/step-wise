@@ -47,7 +47,11 @@ export const poShenLoh: SolvingMethod = {
     const steps: Step[] = [
       {
         title: 'Make the leading coefficient 1',
-        explanation: `$a$ is already 1, so $B = ${latex(B)}$ and $C = ${latex(C)}$.`,
+        explanation:
+          (eq.a.equals(ONE)
+            ? '$a$ is already 1, so'
+            : `Divide every term by $a = ${latex(eq.a)}$ so the equation starts with $x^2$. This does not change the roots. Now`) +
+          ` $B = ${latex(B)}$ and $C = ${latex(C)}$.`,
         math: `${new Polynomial([C, B, ONE]).toLatex()} = 0`,
       },
       {

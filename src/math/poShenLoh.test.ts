@@ -51,4 +51,21 @@ describe('poShenLoh steps', () => {
       'Put $u = \\sqrt{5}$ back into $x = 1 \\pm u$. As decimals, x ≈ 3.24 or x ≈ -1.24 (rounded to 2 decimal places).',
     )
   })
+
+  it('2x^2 - 4x - 6: divide by 2 first, then u = 2', () => {
+    const { steps } = solve('2x^2 - 4x - 6')
+    expect(steps[0]).toEqual({
+      title: 'Make the leading coefficient 1',
+      explanation:
+        'Divide every term by $a = 2$ so the equation starts with $x^2$. This does not change the roots. Now $B = -2$ and $C = -3$.',
+      math: 'x^2 - 2x - 3 = 0',
+    })
+    expect(lines('2x^2 - 4x - 6').slice(1)).toEqual([
+      'Find the average of the roots: x = -\\frac{B}{2} \\pm u = 1 \\pm u',
+      'Use the product of the roots: (1 + u)(1 - u) = 1^2 - u^2 = -3',
+      'Solve for u squared: u^2 = 1^2 - (-3) = 1 - (-3) = 4',
+      'Find u: u = \\sqrt{4} = 2',
+      'Write the roots: x = 3 \\text{ or } x = -1',
+    ])
+  })
 })
