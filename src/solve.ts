@@ -25,7 +25,6 @@ export type SolveResult =
   | {
       kind: 'quadratic'
       rearranging: Step[]
-      formula: Step[]
       methods: MethodResult[]
       recommended: string
       roots: ExactRoot | null
@@ -42,12 +41,12 @@ export function solveEquation(text: string): SolveResult {
   }
   if (form.kind !== 'quadratic') return form
   const eq = form
-  const { steps, roots } = quadraticFormula.solve(eq)
   const methods = METHODS.map(({ id, name, applies, solve }) => {
     const result = applies(eq)
     return { id, name, applies: result, steps: result.ok ? solve(eq).steps : [] }
   })
   const ok = (id: string) => methods.find((m) => m.id === id)!.applies.ok
   const recommended = ok('square-root') ? 'square-root' : ok('factoring') ? 'factoring' : 'quadratic-formula'
-  return { kind: 'quadratic', rearranging: form.steps, formula: steps, methods, recommended, roots }
+  // every method finds the same roots; the quadratic formula always applies
+  return { kind: 'quadratic', rearranging: form.steps, methods, recommended, roots: quadraticFormula.solve(eq).roots }
 }
