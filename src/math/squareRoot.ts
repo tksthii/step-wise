@@ -14,8 +14,6 @@ interface SquareForm {
   k: Rational
   inner: Polynomial
   q: Rational
-  /** The side with the square, as the student typed it. */
-  side: Expr
 }
 
 const ZERO = new Rational(0)
@@ -47,7 +45,7 @@ function squareForm({ original }: QuadraticEquation): SquareForm | null {
   for (const [side, other] of [[original.left, original.right], [original.right, original.left]]) {
     const m = matchSquare(side)
     const q = toPolynomial(other)
-    if (m && q.degree() <= 0) return { ...m, q: q.coefficient(0), side }
+    if (m && q.degree() <= 0) return { ...m, q: q.coefficient(0) }
   }
   return null
 }
@@ -137,11 +135,19 @@ export const squareRoot: SolvingMethod = {
     const inner = form ? form.inner : X
     const s = form ? form.q.divide(form.k) : ZERO.subtract(eq.c).divide(eq.a)
     const square = squareOf(inner)
+    if (form) {
+      const { left, right } = eq.original
+      steps.push({
+        title: 'Start with the equation',
+        explanation: 'One side is already a square and the other is a number, so there is nothing to expand.',
+        math: `${exprToLatex(left)} = ${exprToLatex(right)}`,
+      })
+    }
     if (form && !form.k.equals(ONE)) {
       steps.push({
         title: 'Isolate the square',
         explanation: `Divide both sides by $${fraction(form.k)}$.`,
-        math: `${exprToLatex(form.side)} = ${fraction(form.q)} \\Rightarrow ${square} = ${fraction(s)}`,
+        math: `${square} = ${fraction(s)}`,
       })
     } else if (!form && (eq.c.num !== 0 || !eq.a.equals(ONE))) {
       steps.push(isolateFromStandardForm(eq.a, eq.c, s))
@@ -149,6 +155,11 @@ export const squareRoot: SolvingMethod = {
     const rest = solveSquare(eq, inner, s)
     return { steps: [...steps, ...rest.steps], roots: rest.roots }
   },
+}
+
+/** This tab's rearranging: none when the square is typed as is; standard form is where Isolate the square starts anyway. */
+export function squareRootRearranging(eq: QuadraticEquation, steps: Step[]): Step[] {
+  return squareForm(eq) ? [] : steps.filter((s) => s.title !== 'Already in standard form')
 }
 
 /** "x^2" for the plain square, "(x + 3)^2" otherwise. */

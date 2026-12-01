@@ -5,7 +5,7 @@ import { poShenLoh } from './math/poShenLoh'
 import { quadraticFormula } from './math/quadraticFormula'
 import { reducedDiscriminant } from './math/reducedDiscriminant'
 import type { Applicability } from './math/solvingMethod'
-import { squareRoot } from './math/squareRoot'
+import { squareRoot, squareRootRearranging } from './math/squareRoot'
 import { toStandardForm, type StandardForm } from './math/standardForm'
 import type { Step } from './math/step'
 import { vieta } from './math/vieta'
@@ -42,7 +42,9 @@ export function solveEquation(text: string): SolveResult {
   const eq = form
   const methods = METHODS.map(({ id, name, applies, solve }) => {
     const result = applies(eq)
-    return { id, name, applies: result, steps: result.ok ? [...form.steps, ...solve(eq).steps] : [] }
+    if (!result.ok) return { id, name, applies: result, steps: [] }
+    const rearranging = id === squareRoot.id ? squareRootRearranging(eq, form.steps) : form.steps
+    return { id, name, applies: result, steps: [...rearranging, ...solve(eq).steps] }
   })
   const ok = (id: string) => methods.find((m) => m.id === id)!.applies.ok
   const recommended = ok('square-root') ? 'square-root' : ok('factoring') ? 'factoring' : 'quadratic-formula'

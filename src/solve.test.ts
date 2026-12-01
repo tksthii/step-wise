@@ -61,3 +61,44 @@ describe('solveEquation', () => {
     expect(result.recommended).toBe(id)
   })
 })
+
+describe('Square Root tab', () => {
+  const tab = (text: string) => {
+    const result = solveEquation(text)
+    if (result.kind !== 'quadratic') throw new Error(result.kind)
+    return result.methods.find((m) => m.id === 'square-root')!.steps.map((s) => `${s.title}: ${s.math}`)
+  }
+
+  it('(x+1)^2 = 9 starts from the square as typed, with no expanding', () => {
+    expect(tab('(x+1)^2 = 9')).toEqual([
+      'Start with the equation: (x + 1)^2 = 9',
+      'Take the square root of both sides: x + 1 = \\pm \\sqrt{9} = \\pm 3',
+      'Solve each case: x + 1 = 3 \\Rightarrow x = 2 \\text{ or } x + 1 = -3 \\Rightarrow x = -4',
+      'Write the roots: x = 2 \\text{ or } x = -4',
+    ])
+  })
+
+  it('3(x-2)^2 = 12 starts from the square as typed, then divides', () => {
+    expect(tab('3(x-2)^2 = 12')).toEqual([
+      'Start with the equation: 3(x - 2)^2 = 12',
+      'Isolate the square: (x - 2)^2 = 4',
+      'Take the square root of both sides: x - 2 = \\pm \\sqrt{4} = \\pm 2',
+      'Solve each case: x - 2 = 2 \\Rightarrow x = 4 \\text{ or } x - 2 = -2 \\Rightarrow x = 0',
+      'Write the roots: x = 4 \\text{ or } x = 0',
+    ])
+  })
+
+  it('x^2 - 16 = 0 only moves 16 to the right side', () => {
+    expect(tab('x^2 - 16 = 0')).toEqual([
+      'Isolate the square: x^2 - 16 = 0 \\Rightarrow x^2 = 16',
+      'Take the square root of both sides: x = \\pm \\sqrt{16} = \\pm 4',
+      'Write the roots: x = 4 \\text{ or } x = -4',
+    ])
+  })
+
+  it('other tabs still expand first', () => {
+    const result = solveEquation('(x+1)^2 = 9')
+    if (result.kind !== 'quadratic') throw new Error(result.kind)
+    expect(result.methods.find((m) => m.id === 'factoring')!.steps[0].title).not.toBe('Start with the equation')
+  })
+})
