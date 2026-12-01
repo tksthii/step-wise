@@ -101,7 +101,11 @@ function casesStep(inner: Polynomial, R: Rational, rad: number): Step {
       cases.length === 1
         ? `Solve $${lhs} = 0$.`
         : `Solve $${lhs} = ${cases[0].v}$ and $${lhs} = ${cases[1].v}$ separately.`,
-    math: cases.map(({ v, sign }) => `${lhs} = ${v} \\Rightarrow x = ${solved(sign)}`).join(' \\text{ or } '),
+    // one case per line, lined up on the arrow
+    math:
+      cases.length === 1
+        ? `${lhs} = 0 \\Rightarrow x = ${solved(1)}`
+        : `\\begin{aligned} ${cases.map(({ v, sign }) => `${lhs} = ${v} &\\Rightarrow x = ${solved(sign)}`).join(' \\\\ ')} \\end{aligned}`,
   }
 }
 

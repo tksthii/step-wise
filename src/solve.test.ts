@@ -73,7 +73,7 @@ describe('Square Root tab', () => {
     expect(tab('(x+1)^2 = 9')).toEqual([
       'Start with the equation: (x + 1)^2 = 9',
       'Take the square root of both sides: x + 1 = \\pm \\sqrt{9} = \\pm 3',
-      'Solve each case: x + 1 = 3 \\Rightarrow x = 2 \\text{ or } x + 1 = -3 \\Rightarrow x = -4',
+      'Solve each case: \\begin{aligned} x + 1 = 3 &\\Rightarrow x = 2 \\\\ x + 1 = -3 &\\Rightarrow x = -4 \\end{aligned}',
       'Write the roots: x = 2 \\text{ or } x = -4',
     ])
   })
@@ -83,7 +83,7 @@ describe('Square Root tab', () => {
       'Start with the equation: 3(x - 2)^2 = 12',
       'Isolate the square: (x - 2)^2 = 4',
       'Take the square root of both sides: x - 2 = \\pm \\sqrt{4} = \\pm 2',
-      'Solve each case: x - 2 = 2 \\Rightarrow x = 4 \\text{ or } x - 2 = -2 \\Rightarrow x = 0',
+      'Solve each case: \\begin{aligned} x - 2 = 2 &\\Rightarrow x = 4 \\\\ x - 2 = -2 &\\Rightarrow x = 0 \\end{aligned}',
       'Write the roots: x = 4 \\text{ or } x = 0',
     ])
   })

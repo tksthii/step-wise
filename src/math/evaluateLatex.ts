@@ -11,6 +11,9 @@ export function evaluateLatex(latex: string): number {
   return Function(`return ${js}`)() as number
 }
 
-/** The x values from a "Solve each case" line: "x + 3 = 2 \Rightarrow x = -1 \text{ or } ...". */
+/** The x values from a "Solve each case" step: "\begin{aligned} x + 3 = 2 &\Rightarrow x = -1 \\ ... \end{aligned}". */
 export const caseValues = (math: string) =>
-  math.split(' \\text{ or } ').map((c) => evaluateLatex(c.split('\\Rightarrow x = ')[1]))
+  math
+    .replace(/\\(begin|end)\{aligned\}/g, '')
+    .split(' \\\\ ')
+    .map((c) => evaluateLatex(c.split('\\Rightarrow x = ')[1].trim()))

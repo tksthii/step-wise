@@ -26,7 +26,7 @@ describe('completingSquare', () => {
       'Complete the square: x^2 + 6x + 9 = -5 + 9',
       'Use identity 1: Square of a sum: (x + 3)^2 = 4',
       'Take the square root of both sides: x + 3 = \\pm \\sqrt{4} = \\pm 2',
-      'Solve each case: x + 3 = 2 \\Rightarrow x = -1 \\text{ or } x + 3 = -2 \\Rightarrow x = -5',
+      'Solve each case: \\begin{aligned} x + 3 = 2 &\\Rightarrow x = -1 \\\\ x + 3 = -2 &\\Rightarrow x = -5 \\end{aligned}',
       'Write the roots: x = -1 \\text{ or } x = -5',
     ])
     expect(steps.slice(0, 3).map((s) => s.explanation)).toEqual([
@@ -45,7 +45,7 @@ describe('completingSquare', () => {
       'Complete the square: x^2 - 2x + 1 = 4 + 1',
       'Use identity 2: Square of a difference: (x - 1)^2 = 5',
       'Take the square root of both sides: x - 1 = \\pm \\sqrt{5}',
-      'Solve each case: x - 1 = \\sqrt{5} \\Rightarrow x = 1 + \\sqrt{5} \\text{ or } x - 1 = -\\sqrt{5} \\Rightarrow x = 1 - \\sqrt{5}',
+      'Solve each case: \\begin{aligned} x - 1 = \\sqrt{5} &\\Rightarrow x = 1 + \\sqrt{5} \\\\ x - 1 = -\\sqrt{5} &\\Rightarrow x = 1 - \\sqrt{5} \\end{aligned}',
     ])
     expect(steps[0].explanation).toBe('Add $4$ to both sides.')
     expect(steps[1].explanation).toBe('Half of $-2$ is $-1$, and $(-1)^2 = 1$. Add $1$ to both sides.')
@@ -61,7 +61,7 @@ describe('completingSquare', () => {
       'Complete the square: x^2 - 2x + 1 = 3 + 1',
       'Use identity 2: Square of a difference: (x - 1)^2 = 4',
       'Take the square root of both sides: x - 1 = \\pm \\sqrt{4} = \\pm 2',
-      'Solve each case: x - 1 = 2 \\Rightarrow x = 3 \\text{ or } x - 1 = -2 \\Rightarrow x = -1',
+      'Solve each case: \\begin{aligned} x - 1 = 2 &\\Rightarrow x = 3 \\\\ x - 1 = -2 &\\Rightarrow x = -1 \\end{aligned}',
       'Write the roots: x = 3 \\text{ or } x = -1',
     ])
     expect(steps[0].explanation).toBe('Divide every term by $2$ so the $x^2$ term has a coefficient of 1.')
