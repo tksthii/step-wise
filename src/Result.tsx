@@ -118,7 +118,6 @@ export function Result({ result }: { result: SolveResult }) {
     case 'quadratic':
       return (
         <>
-          <Steps heading="Rearrange into standard form" steps={result.rearranging} />
           <MethodTabs methods={result.methods} recommended={result.recommended} />
           <Roots roots={result.roots} />
         </>

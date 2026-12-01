@@ -12,7 +12,7 @@ import { vieta } from './math/vieta'
 
 const METHODS = [factoring, squareRoot, completingSquare, quadraticFormula, reducedDiscriminant, vieta, poShenLoh]
 
-/** One tab: steps is empty when the method does not apply. */
+/** One tab: the rearranging steps, then the method's own; empty when the method does not apply. */
 export interface MethodResult {
   id: string
   name: string
@@ -24,7 +24,6 @@ export type SolveResult =
   | { kind: 'error'; message: string }
   | {
       kind: 'quadratic'
-      rearranging: Step[]
       methods: MethodResult[]
       recommended: string
       roots: ExactRoot | null
@@ -43,10 +42,10 @@ export function solveEquation(text: string): SolveResult {
   const eq = form
   const methods = METHODS.map(({ id, name, applies, solve }) => {
     const result = applies(eq)
-    return { id, name, applies: result, steps: result.ok ? solve(eq).steps : [] }
+    return { id, name, applies: result, steps: result.ok ? [...form.steps, ...solve(eq).steps] : [] }
   })
   const ok = (id: string) => methods.find((m) => m.id === id)!.applies.ok
   const recommended = ok('square-root') ? 'square-root' : ok('factoring') ? 'factoring' : 'quadratic-formula'
   // every method finds the same roots; the quadratic formula always applies
-  return { kind: 'quadratic', rearranging: form.steps, methods, recommended, roots: quadraticFormula.solve(eq).roots }
+  return { kind: 'quadratic', methods, recommended, roots: quadraticFormula.solve(eq).roots }
 }

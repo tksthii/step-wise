@@ -2,11 +2,11 @@ import { describe, expect, it } from 'vitest'
 import { solveEquation } from './solve'
 
 describe('solveEquation', () => {
-  it('quadratic: rearranging steps, quadratic formula steps and roots', () => {
+  it('quadratic: each tab starts with the rearranging steps, then its own steps; roots', () => {
     const result = solveEquation('x^2 = 3x + 4')
     if (result.kind !== 'quadratic') throw new Error(result.kind)
-    expect(result.rearranging.map((s) => s.title)).toEqual(['Move everything to the left side', 'Collect like terms'])
-    expect(result.methods.find((m) => m.id === 'quadratic-formula')!.steps[0].title).toBe('Identify a, b and c')
+    const formula = result.methods.find((m) => m.id === 'quadratic-formula')!.steps.map((s) => s.title)
+    expect(formula.slice(0, 3)).toEqual(['Move everything to the left side', 'Collect like terms', 'Identify a, b and c'])
     expect(result.roots?.toLatex()).toBe('x = 4 \\text{ or } x = -1')
   })
 
